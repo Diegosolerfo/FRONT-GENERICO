@@ -1,24 +1,37 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.db import init_db
+from app.routers.projects import router as projects_router
+
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
 
 app = FastAPI(
     title="Front Genérico",
     description="Gestor y probador CRUD para APIs REST y GraphQL",
-    version="0.1.0",
+    version="0.2.0",
+    lifespan=lifespan,
 )
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.include_router(projects_router)
 
 
 @app.get("/api/health")
 def health_check():
     """Verifica que el servidor esté activo."""
-    return {"status": "ok", "phase": 1}
+    return {"status": "ok", "phase": 2}
 
 
 @app.get("/")
