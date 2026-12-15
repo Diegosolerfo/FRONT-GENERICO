@@ -5,7 +5,7 @@ La regla de trabajo es: **terminamos una fase, la corres y la revisas en tu nave
 
 ---
 
-## Fase 1: Base del Proyecto e Interfaz Inicial (Maqueta Funcional)
+## Fase 1: Base del Proyecto e Interfaz Inicial (Maqueta Funcional) ✅ Completada
 **Objetivo:** Tener el proyecto en Python corriendo y poder abrir la interfaz visual en el navegador, aunque todavía use datos de prueba o esté vacía.
 
 - **Tareas:**
@@ -48,7 +48,7 @@ La regla de trabajo es: **terminamos una fase, la corres y la revisas en tu nave
   - Soportar configuración para:
     - **REST:** ruta específica (ej. `/users`), métodos por acción, campo ID y ruta de los datos en el JSON.
     - **GraphQL:** query de listado y mutations de crear, editar y eliminar.
-  - Permitir agregar, editar, ordenar y eliminar **campos** de cada tabla (nombre en JSON, etiqueta visible, tipo de dato, si es ID, si es obligatorio, si se muestra en la tabla/formulario).
+  - Permitir agregar dinámicamente (`+ Agregar campo`), editar, ordenar y eliminar **campos** de cada tabla (nombre en JSON, etiqueta visible, tipo de dato, si es ID, si es obligatorio, si se muestra en la tabla/formulario), además de poder detectarlos desde la API.
 - **Cómo se valida:** Creas una tabla completa desde la interfaz (o con ayuda del agente) y verificas que toda su estructura quede guardada.
 
 ---
@@ -59,7 +59,8 @@ La regla de trabajo es: **terminamos una fase, la corres y la revisas en tu nave
 - **Tareas:**
   - Crear el ejecutor/proxy en el backend Python para enviar peticiones REST y GraphQL usando la URL base y headers configurados (evitando problemas de CORS en el navegador).
   - Construir la vista dinámica:
-    - Tabla de resultados autogenerada según los campos configurados, con búsqueda y botón de recargar.
+    - **Selector múltiple de campos con orden** (elegir qué columnas consultar/ver y en qué orden; en GraphQL genera la query solo con esos campos).
+    - Tabla de resultados autogenerada según los campos seleccionados, con búsqueda por campo y botón de recargar.
     - Formulario dinámico para **Crear** y **Editar** registros según el tipo de cada campo.
     - Acción de **Eliminar** con confirmación.
     - **Inspector de peticiones**: panel para ver qué se envió y qué respondió exactamente la API (útil para probar y depurar).

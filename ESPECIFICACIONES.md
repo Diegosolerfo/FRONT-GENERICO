@@ -61,7 +61,7 @@ Pertenece a un Proyecto y se conecta a una **Configuración de URL** existente (
     - Se configuran las **Mutations** para crear, actualizar y eliminar.
     - Nombre de las variables y ruta de los datos en la respuesta (`data.products`, etc.).
 - **Definición de Campos (Esquema de la Tabla y Formulario)**:
-  Cada tabla define qué campos maneja para que el programa dibuje automáticamente la tabla y el formulario:
+  Cada tabla define qué campos maneja (agregando tantos campos como necesite con **+ Agregar campo** o detectándolos desde la API) para que el programa dibuje automáticamente la tabla y el formulario:
   - `Nombre del campo` (clave en el JSON, ej. `price`, `email`)
   - `Etiqueta visible` (ej. "Precio", "Correo electrónico")
   - `Tipo de dato`: texto, número, booleano (switch/checkbox), fecha, lista/select, JSON.
@@ -86,8 +86,9 @@ Pertenece a un Proyecto y se conecta a una **Configuración de URL** existente (
 ### B. Área de Trabajo y Pruebas en Vivo (El Front Genérico)
 Al entrar a un **Proyecto** y elegir una **Tabla / Feature**, el programa genera automáticamente la interfaz funcional:
 - **Consulta (Tabla)**:
+  - **Selector múltiple de campos con orden**: permite elegir exactamente qué campos ver y en qué orden (por ejemplo, de 10 campos mostrar solo `1, 3, 4, 2` e ignorar el resto). En **GraphQL**, la query generada solicita únicamente esos campos seleccionados.
   - Muestra los registros obtenidos en tiempo real desde la API configurada.
-  - Búsqueda / filtros básicos y botón de **Recargar**.
+  - Búsqueda / filtros por campo y botón de **Recargar**.
 - **Registro (Crear)**:
   - Botón "Nuevo" que abre un formulario generado dinámicamente con los campos configurados.
   - Envía la petición de creación (POST o Mutation) a la API real.
