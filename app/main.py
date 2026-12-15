@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.db import init_db
 from app.routers.projects import router as projects_router
+from app.routers.tables import router as tables_router
 from app.routers.urls import router as urls_router
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -21,19 +22,20 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="Front Genérico",
     description="Gestor y probador CRUD para APIs REST y GraphQL",
-    version="0.3.0",
+    version="0.4.0",
     lifespan=lifespan,
 )
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(projects_router)
 app.include_router(urls_router)
+app.include_router(tables_router)
 
 
 @app.get("/api/health")
 def health_check():
     """Verifica que el servidor esté activo."""
-    return {"status": "ok", "phase": 3}
+    return {"status": "ok", "phase": 4}
 
 
 @app.get("/")
