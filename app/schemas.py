@@ -177,3 +177,20 @@ class DetectFieldsRequest(BaseModel):
     rest_path: str = ""
     graphql_query: str = ""
     data_path: str = ""
+
+
+class LiveExecuteRequest(BaseModel):
+    action: Literal["list", "create", "update", "delete"] = "list"
+    selected_fields: list[str] = Field(default_factory=list)
+    record_id: str | int | None = None
+    payload: dict = Field(default_factory=dict)
+
+
+class LiveExecuteResult(BaseModel):
+    ok: bool
+    status_code: int | None = None
+    latency_ms: int
+    request_info: dict
+    raw_response: object = None
+    rows: list[dict] | None = None
+    error: str | None = None
