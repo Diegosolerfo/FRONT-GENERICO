@@ -73,9 +73,12 @@ const projectsGrid = document.getElementById("projects-grid");
 let projectsCache = [];
 
 function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text ?? "";
-  return div.innerHTML;
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function openProjectForm(project = null) {
@@ -1019,12 +1022,20 @@ function openLiveRecordForm(row = null) {
           </div>
         `;
       }
+      if (f.data_type === "json" || (typeof val === "object" && val !== null)) {
+        const jsonText = typeof val === "object" && val !== null ? JSON.stringify(val) : (val ?? "");
+        return `
+          <div class="field">
+            <label>${escapeHtml(f.label)}${star}</label>
+            <textarea rows="2" class="live-input" data-key="${escapeHtml(f.field_key)}" data-type="json" ${req}>${escapeHtml(jsonText)}</textarea>
+          </div>
+        `;
+      }
       const inputType = f.data_type === "number" ? "number" : f.data_type === "date" ? "date" : "text";
-      const strVal = typeof val === "object" && val !== null ? JSON.stringify(val) : (val ?? "");
       return `
         <div class="field">
           <label>${escapeHtml(f.label)}${star}</label>
-          <input type="${inputType}" class="live-input" data-key="${escapeHtml(f.field_key)}" data-type="${f.data_type}" value="${escapeHtml(strVal)}" ${req} />
+          <input type="${inputType}" class="live-input" data-key="${escapeHtml(f.field_key)}" data-type="${f.data_type}" value="${escapeHtml(val ?? "")}" ${req} />
         </div>
       `;
     })
