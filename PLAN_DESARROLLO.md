@@ -18,7 +18,7 @@ La regla de trabajo es: **terminamos una fase, la corres y la revisas en tu nave
 
 ---
 
-## Fase 2: Catálogo de Proyectos (Carpetas)
+## Fase 2: Catálogo de Proyectos (Carpetas) ✅ Completada
 **Objetivo:** Que la primera sección (Proyectos) funcione al 100% guardando en SQLite.
 
 - **Tareas:**
