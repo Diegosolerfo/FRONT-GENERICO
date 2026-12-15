@@ -29,7 +29,7 @@ La regla de trabajo es: **terminamos una fase, la corres y la revisas en tu nave
 
 ---
 
-## Fase 3: Configuración de URLs Base (REST y GraphQL)
+## Fase 3: Configuración de URLs Base (REST y GraphQL) ✅ Completada
 **Objetivo:** Poder registrar las URLs generales de cada proyecto/microservicio y probar si responden.
 
 - **Tareas:**
