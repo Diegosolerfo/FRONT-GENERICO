@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Front Genérico — Gestor y Probador CRUD</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra lateral -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">FG</div>
+        <div>
+          <h1>Front Genérico</h1>
+          <span class="badge">Fase 1 · Maqueta</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-group">
+          <p class="nav-label">Administración</p>
+          <button class="nav-item active" data-view="projects">
+            <span class="nav-icon">📁</span>
+            <span>Proyectos</span>
+          </button>
+          <button class="nav-item" data-view="urls">
+            <span class="nav-icon">🌐</span>
+            <span>URLs Base</span>
+          </button>
+          <button class="nav-item" data-view="tables">
+            <span class="nav-icon">📋</span>
+            <span>Tablas / Features</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-label">Operación</p>
+          <button class="nav-item" data-view="live">
+            <span class="nav-icon">⚡</span>
+            <span>Vista en Vivo</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="server-status">
+          <span class="status-dot"></span>
+          <span id="server-status-text">Verificando servidor...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title">Proyectos</h2>
+          <p id="view-subtitle">Carpetas para organizar tus APIs, microservicios y tablas.</p>
+        </div>
+        <button class="btn btn-primary" id="primary-action-btn">+ Nuevo Proyecto</button>
+      </header>
+
+      <section class="content-body">
+        <!-- Vista: Proyectos -->
+        <div class="view active" id="view-projects">
+          <div class="info-banner">
+            <strong>Fase 1 (Vista previa):</strong> Aquí gestionarás tus proyectos (carpetas) con nombre y descripción. En la <strong>Fase 2</strong> lo conectaremos a SQLite.
+          </div>
+          <div class="cards-grid">
+            <article class="card preview-card">
+              <div class="card-header">
+                <span class="card-icon">📁</span>
+                <span class="tag">Ejemplo</span>
+              </div>
+              <h3>Mi Tienda</h3>
+              <p>Microservicios de catálogo de productos, órdenes y clientes.</p>
+              <div class="card-meta">0 URLs · 0 Tablas</div>
+            </article>
+            <article class="card preview-card">
+              <div class="card-header">
+                <span class="card-icon">📁</span>
+                <span class="tag">Ejemplo</span>
+              </div>
+              <h3>Portal Interno</h3>
+              <p>APIs administrativas y reportes internos en GraphQL.</p>
+              <div class="card-meta">0 URLs · 0 Tablas</div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Vista: URLs Base -->
+        <div class="view" id="view-urls">
+          <div class="info-banner">
+            <strong>Fase 1 (Vista previa):</strong> Aquí registrarás la URL general de cada proyecto o microservicio (REST o GraphQL) y sus headers. Se implementará en la <strong>Fase 3</strong>.
+          </div>
+          <div class="panel">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Proyecto</th>
+                  <th>Tipo</th>
+                  <th>URL Base</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Backend Local</td>
+                  <td>Mi Tienda</td>
+                  <td><span class="pill pill-rest">REST</span></td>
+                  <td><code>http://localhost:3000/api</code></td>
+                  <td><span class="muted">Ejemplo</span></td>
+                </tr>
+                <tr>
+                  <td>API Gateway</td>
+                  <td>Portal Interno</td>
+                  <td><span class="pill pill-gql">GraphQL</span></td>
+                  <td><code>https://api.ejemplo.com/graphql</code></td>
+                  <td><span class="muted">Ejemplo</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Vista: Tablas / Features -->
+        <div class="view" id="view-tables">
+          <div class="info-banner">
+            <strong>Fase 1 (Vista previa):</strong> Aquí definirás cada tabla o feature específica, sus endpoints REST o queries/mutations GraphQL y sus campos. Se implementará en la <strong>Fase 4</strong>.
+          </div>
+          <div class="panel empty-panel">
+            <div class="empty-icon">📋</div>
+            <h3>Constructor de Tablas y Campos</h3>
+            <p>Podrás configurar columnas, tipos de dato (texto, número, booleano, fecha), campos obligatorios y rutas CRUD por cada recurso.</p>
+          </div>
+        </div>
+
+        <!-- Vista: Vista en Vivo -->
+        <div class="view" id="view-live">
+          <div class="info-banner">
+            <strong>Fase 1 (Vista previa):</strong> Aquí operarás en vivo cualquier tabla configurada: consultar, crear, editar, eliminar e inspeccionar peticiones. Se implementará en la <strong>Fase 5</strong>.
+          </div>
+          <div class="live-layout">
+            <div class="panel">
+              <h3>Tabla Dinámica</h3>
+              <p class="muted">Selecciona un Proyecto y una Tabla para cargar los registros reales desde tu API.</p>
+            </div>
+            <div class="panel">
+              <h3>Inspector de Peticiones</h3>
+              <p class="muted">Aquí verás la URL ejecutada, método/query, payload enviado, código HTTP y JSON de respuesta.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast simple para feedback en maqueta -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
