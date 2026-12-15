@@ -64,7 +64,8 @@ Pertenece a un Proyecto y se conecta a una **Configuración de URL** existente (
   Cada tabla define qué campos maneja (agregando tantos campos como necesite con **+ Agregar campo** o detectándolos desde la API) para que el programa dibuje automáticamente la tabla y el formulario:
   - `Nombre del campo` (clave en el JSON, ej. `price`, `email`)
   - `Etiqueta visible` (ej. "Precio", "Correo electrónico")
-  - `Tipo de dato`: texto, número, booleano (switch/checkbox), fecha, lista/select, JSON.
+  - `Tipo de dato`: texto, número, booleano (switch/checkbox), fecha, lista/select, **catálogo (relación con otra tabla)**, JSON.
+  - **Catálogos para Insert/Update**: si un campo depende de otro catálogo (ej. `Dependencia`, `Empleo`, `GIT`), se puede vincular a otra tabla/consulta configurada para que el formulario consulte automáticamente las opciones reales y muestre un selector legible al crear o editar.
   - `Opciones de visualización y formulario`:
     - ¿Es el identificador único (ID)?
     - ¿Se muestra como columna en la tabla?

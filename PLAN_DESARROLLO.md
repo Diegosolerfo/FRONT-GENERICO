@@ -77,3 +77,14 @@ La regla de trabajo es: **terminamos una fase, la corres y la revisas en tu nave
   - Avisos de integridad antes de borrar proyectos o URLs que tengan tablas asociadas.
   - Verificar que todos los endpoints internos (y/o un comando CLI en Python) cumplan lo definido en [GUIA_AGENTE.md](./GUIA_AGENTE.md) para que el agente pueda registrar o actualizar tablas igual que tú.
 - **Cómo se valida:** Pruebas casos de error (URL caída, campos vacíos) y le pides al agente que registre o actualice una tabla para comprobar que aparece lista en la página.
+
+---
+
+## Fase 7 (Pendiente para mañana): Catálogos Relacionados para Insert / Update
+**Objetivo:** Que los campos que dependen de otro catálogo (ej. `Dependencia`, `Empleo`, `GIT`) consulten automáticamente su catálogo real para llenar selectores en los formularios de creación y edición.
+
+- **Tareas:**
+  - Permitir asociar un campo de una tabla con otra **Tabla / Catálogo** configurada (indicando qué campo usar como valor/ID y qué campo mostrar como etiqueta legible).
+  - Al abrir **+ Nuevo Registro** o **Editar**, consultar automáticamente el catálogo correspondiente y renderizar un selector (`<select>` / buscador) con las opciones reales.
+  - Enviar el formato correcto (ID o objeto esperado por REST/GraphQL) al ejecutar el `insert` o `update`.
+- **Cómo se valida:** Al crear o editar un registro (por ejemplo en `idp`), seleccionas la dependencia o empleo desde una lista cargada en vivo y el registro se guarda correctamente.
