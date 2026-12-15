@@ -34,9 +34,12 @@ function showToast(message) {
   setTimeout(() => toastEl.classList.remove("show"), 2500);
 }
 
+let currentView = "projects";
+
 function switchView(viewName) {
   const cfg = VIEW_CONFIG[viewName];
   if (!cfg) return;
+  currentView = viewName;
 
   navItems.forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === viewName);
@@ -54,7 +57,164 @@ navItems.forEach((btn) => {
   btn.addEventListener("click", () => switchView(btn.dataset.view));
 });
 
+// --- Fase 2: CRUD real de Proyectos ---
+const projectFormPanel = document.getElementById("project-form-panel");
+const projectFormTitle = document.getElementById("project-form-title");
+const projectIdInput = document.getElementById("project-id-input");
+const projectNameInput = document.getElementById("project-name-input");
+const projectDescInput = document.getElementById("project-desc-input");
+const projectCancelBtn = document.getElementById("project-cancel-btn");
+const projectsGrid = document.getElementById("projects-grid");
+
+let projectsCache = [];
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text ?? "";
+  return div.innerHTML;
+}
+
+function openProjectForm(project = null) {
+  if (!projectFormPanel) return;
+  if (project) {
+    projectFormTitle.textContent = "Editar Proyecto";
+    projectIdInput.value = project.id;
+    projectNameInput.value = project.name;
+    projectDescInput.value = project.description || "";
+  } else {
+    projectFormTitle.textContent = "Nuevo Proyecto";
+    projectIdInput.value = "";
+    projectNameInput.value = "";
+    projectDescInput.value = "";
+  }
+  projectFormPanel.classList.remove("hidden");
+  projectNameInput.focus();
+}
+
+function closeProjectForm() {
+  if (!projectFormPanel) return;
+  projectFormPanel.classList.add("hidden");
+  projectFormPanel.reset();
+  projectIdInput.value = "";
+}
+
+function renderProjects(projects) {
+  if (!projectsGrid) return;
+  if (projects.length === 0) {
+    projectsGrid.innerHTML = `
+      <div class="panel empty-panel" style="grid-column: 1 / -1;">
+        <div class="empty-icon">📁</div>
+        <h3>Aún no hay proyectos</h3>
+        <p>Haz clic en <strong>+ Nuevo Proyecto</strong> para crear tu primera carpeta.</p>
+      </div>
+    `;
+    return;
+  }
+
+  projectsGrid.innerHTML = projects
+    .map(
+      (p) => `
+      <article class="card">
+        <div class="card-header">
+          <span class="card-icon">📁</span>
+          <span class="tag">#${p.id}</span>
+        </div>
+        <h3>${escapeHtml(p.name)}</h3>
+        <p>${p.description ? escapeHtml(p.description) : '<span class="muted">Sin descripción</span>'}</p>
+        <div class="card-meta">Creado: ${escapeHtml(p.created_at)}</div>
+        <div class="card-actions">
+          <button type="button" class="btn btn-secondary btn-sm edit-project-btn" data-id="${p.id}">Editar</button>
+          <button type="button" class="btn btn-danger-ghost btn-sm delete-project-btn" data-id="${p.id}">Eliminar</button>
+        </div>
+      </article>
+    `
+    )
+    .join("");
+}
+
+async function loadProjects() {
+  try {
+    const res = await fetch("/api/internal/projects");
+    if (!res.ok) throw new Error("No se pudieron cargar los proyectos");
+    projectsCache = await res.json();
+    renderProjects(projectsCache);
+  } catch (err) {
+    showToast(err.message || "Error al cargar proyectos");
+  }
+}
+
+if (projectFormPanel) {
+  projectFormPanel.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = projectIdInput.value.trim();
+    const payload = {
+      name: projectNameInput.value.trim(),
+      description: projectDescInput.value.trim(),
+    };
+    const isEdit = Boolean(id);
+    const url = isEdit ? `/api/internal/projects/${id}` : "/api/internal/projects";
+    const method = isEdit ? "PUT" : "POST";
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || "No se pudo guardar el proyecto");
+      }
+      closeProjectForm();
+      await loadProjects();
+      showToast(isEdit ? "Proyecto actualizado" : "Proyecto creado");
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+}
+
+if (projectCancelBtn) {
+  projectCancelBtn.addEventListener("click", closeProjectForm);
+}
+
+if (projectsGrid) {
+  projectsGrid.addEventListener("click", async (e) => {
+    const editBtn = e.target.closest(".edit-project-btn");
+    if (editBtn) {
+      const id = Number(editBtn.dataset.id);
+      const project = projectsCache.find((p) => p.id === id);
+      if (project) openProjectForm(project);
+      return;
+    }
+
+    const deleteBtn = e.target.closest(".delete-project-btn");
+    if (deleteBtn) {
+      const id = Number(deleteBtn.dataset.id);
+      const project = projectsCache.find((p) => p.id === id);
+      if (!project) return;
+      if (!confirm(`¿Seguro que deseas eliminar el proyecto "${project.name}"?`)) return;
+
+      try {
+        const res = await fetch(`/api/internal/projects/${id}`, { method: "DELETE" });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || "No se pudo eliminar el proyecto");
+        }
+        await loadProjects();
+        showToast("Proyecto eliminado");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+  });
+}
+
 primaryActionBtn.addEventListener("click", () => {
+  if (currentView === "projects") {
+    openProjectForm();
+    return;
+  }
   showToast("Esta acción se conectará en la siguiente fase.");
 });
 
@@ -232,3 +392,4 @@ async function checkServerHealth() {
 }
 
 checkServerHealth();
+loadProjects();

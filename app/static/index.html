@@ -14,7 +14,7 @@
         <div class="brand-logo">FG</div>
         <div>
           <h1>Front Genérico</h1>
-          <span class="badge">Fase 1 · Maqueta</span>
+          <span class="badge">Fase 2 · Proyectos</span>
         </div>
       </div>
 
@@ -65,46 +65,28 @@
       <section class="content-body">
         <!-- Vista: Proyectos -->
         <div class="view active" id="view-projects">
-          <div class="info-banner">
-            <strong>Fase 1 (Vista previa):</strong> Aquí gestionarás tus proyectos (carpetas) con nombre y descripción. En la <strong>Fase 2</strong> lo conectaremos a SQLite.
-          </div>
-          <div class="cards-grid">
-            <article class="card preview-card">
-              <div class="card-header">
-                <span class="card-icon">📁</span>
-                <span class="tag">Ejemplo</span>
-              </div>
-              <h3>Mi Tienda</h3>
-              <p>Microservicios de catálogo de productos, órdenes y clientes.</p>
-              <div class="card-meta">0 URLs · 0 Tablas</div>
-            </article>
-            <article class="card preview-card">
-              <div class="card-header">
-                <span class="card-icon">📁</span>
-                <span class="tag">Ejemplo</span>
-              </div>
-              <h3>Portal Interno</h3>
-              <p>APIs administrativas y reportes internos en GraphQL.</p>
-              <div class="card-meta">0 URLs · 0 Tablas</div>
-            </article>
-          </div>
-
-          <div class="panel form-preview-panel">
+          <form class="panel form-panel hidden" id="project-form-panel">
             <div class="panel-header">
-              <h3>Campos del formulario: Proyecto</h3>
-              <span class="tag">Vista previa</span>
+              <h3 id="project-form-title">Nuevo Proyecto</h3>
+              <button type="button" class="btn btn-secondary btn-sm" id="project-cancel-btn">Cancelar</button>
             </div>
+            <input type="hidden" id="project-id-input" />
             <div class="form-grid">
               <div class="field">
-                <label>Nombre del proyecto <span class="req">*</span></label>
-                <input type="text" placeholder="Ej. Mi Tienda" disabled />
+                <label for="project-name-input">Nombre del proyecto <span class="req">*</span></label>
+                <input type="text" id="project-name-input" placeholder="Ej. Mi Tienda" required maxlength="120" />
               </div>
               <div class="field field-full">
-                <label>Descripción</label>
-                <textarea rows="2" placeholder="Ej. Microservicios de catálogo, órdenes y clientes" disabled></textarea>
+                <label for="project-desc-input">Descripción</label>
+                <textarea id="project-desc-input" rows="2" placeholder="Ej. Microservicios de catálogo, órdenes y clientes" maxlength="500"></textarea>
               </div>
             </div>
-          </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="project-submit-btn">Guardar Proyecto</button>
+            </div>
+          </form>
+
+          <div class="cards-grid" id="projects-grid"></div>
         </div>
 
         <!-- Vista: URLs Base -->

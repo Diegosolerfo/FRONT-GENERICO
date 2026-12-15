@@ -347,6 +347,37 @@ body {
   margin-top: 20px;
 }
 
+.form-panel {
+  margin-bottom: 20px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.form-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+.btn-danger-ghost:hover {
+  background: rgba(248, 113, 113, 0.14);
+}
+
 .panel-header {
   display: flex;
   align-items: center;
