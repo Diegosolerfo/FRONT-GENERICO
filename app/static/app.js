@@ -104,6 +104,119 @@ if (detectFieldsBtn) {
   });
 }
 
+// Vista en Vivo: seleccionador múltiple de campos con orden (ej. 1, 3, 4, 2)
+const DEMO_FIELDS = [
+  { key: "id", label: "1. ID" },
+  { key: "nombre", label: "2. Nombre" },
+  { key: "precio", label: "3. Precio" },
+  { key: "categoria", label: "4. Categoría" },
+  { key: "stock", label: "5. Stock" },
+  { key: "sku", label: "6. SKU" },
+  { key: "marca", label: "7. Marca" },
+  { key: "activo", label: "8. Activo" },
+  { key: "creado", label: "9. Creado" },
+  { key: "descripcion", label: "10. Descripción" },
+];
+
+const DEMO_ROWS = [
+  {
+    id: 101,
+    nombre: "Teclado Mecánico",
+    precio: "$85",
+    categoria: "Periféricos",
+    stock: 14,
+    sku: "TEC-101",
+    marca: "KeyPro",
+    activo: "Sí",
+    creado: "2026-12-01",
+    descripcion: "Switch rojo compacto",
+  },
+  {
+    id: 102,
+    nombre: "Monitor 27\"",
+    precio: "$290",
+    categoria: "Pantallas",
+    stock: 6,
+    sku: "MON-270",
+    marca: "VisionX",
+    activo: "Sí",
+    creado: "2026-12-05",
+    descripcion: "Panel IPS 144Hz",
+  },
+];
+
+let selectedLiveFields = ["id", "precio", "categoria", "nombre"]; // ejemplo 1, 3, 4, 2
+
+function renderLiveFieldPreview() {
+  const chipsEl = document.getElementById("live-field-chips");
+  const summaryEl = document.getElementById("live-selected-summary");
+  const theadEl = document.getElementById("live-preview-thead");
+  const tbodyEl = document.getElementById("live-preview-tbody");
+  const queryEl = document.getElementById("live-query-preview");
+  if (!chipsEl || !theadEl || !tbodyEl || !queryEl) return;
+
+  chipsEl.innerHTML = DEMO_FIELDS.map((f) => {
+    const orderIdx = selectedLiveFields.indexOf(f.key);
+    const isSelected = orderIdx !== -1;
+    return `
+      <button type="button" class="field-chip ${isSelected ? "selected" : ""}" data-field="${f.key}">
+        ${isSelected ? `<span class="chip-order">${orderIdx + 1}</span>` : ""}
+        <span>${f.label}</span>
+      </button>
+    `;
+  }).join("");
+
+  if (selectedLiveFields.length === 0) {
+    summaryEl.textContent = "Ningún campo seleccionado. Haz clic en los campos que quieras ver.";
+    theadEl.innerHTML = "";
+    tbodyEl.innerHTML = `<tr><td class="muted">Selecciona al menos un campo para mostrar la tabla.</td></tr>`;
+    queryEl.textContent = "# Selecciona al menos un campo";
+    return;
+  }
+
+  summaryEl.textContent = `Orden activo (${selectedLiveFields.length}/${DEMO_FIELDS.length}): ${selectedLiveFields.join(" → ")}`;
+
+  theadEl.innerHTML = `<tr>${selectedLiveFields
+    .map((key) => {
+      const f = DEMO_FIELDS.find((item) => item.key === key);
+      return `<th>${f ? f.label : key}</th>`;
+    })
+    .join("")}</tr>`;
+
+  tbodyEl.innerHTML = DEMO_ROWS.map(
+    (row) =>
+      `<tr>${selectedLiveFields.map((key) => `<td>${row[key] ?? ""}</td>`).join("")}</tr>`
+  ).join("");
+
+  queryEl.textContent = `query {\n  products {\n    ${selectedLiveFields.join("\n    ")}\n  }\n}`;
+}
+
+const liveChipsContainer = document.getElementById("live-field-chips");
+if (liveChipsContainer) {
+  liveChipsContainer.addEventListener("click", (e) => {
+    const chip = e.target.closest(".field-chip");
+    if (!chip) return;
+    const key = chip.dataset.field;
+    const idx = selectedLiveFields.indexOf(key);
+    if (idx === -1) {
+      selectedLiveFields.push(key);
+    } else {
+      selectedLiveFields.splice(idx, 1);
+    }
+    renderLiveFieldPreview();
+  });
+}
+
+const resetLiveFieldsBtn = document.getElementById("reset-live-fields-btn");
+if (resetLiveFieldsBtn) {
+  resetLiveFieldsBtn.addEventListener("click", () => {
+    selectedLiveFields = ["id", "precio", "categoria", "nombre"];
+    renderLiveFieldPreview();
+  });
+}
+
+renderLiveFieldPreview();
+
 async function checkServerHealth() {
   const pill = document.getElementById("server-status");
   const text = document.getElementById("server-status-text");

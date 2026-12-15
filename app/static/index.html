@@ -312,33 +312,52 @@
               <div class="field">
                 <label>Tabla conectada</label>
                 <select disabled>
-                  <option>Productos (ejemplo)</option>
+                  <option>Productos (ejemplo · 10 campos)</option>
                 </select>
               </div>
               <div class="field">
-                <label>Seleccionador de campo (filtrar / buscar)</label>
+                <label>Filtrar por campo</label>
                 <select id="live-field-selector">
                   <option value="all">Todos los campos</option>
                   <option value="id">id (Número)</option>
-                  <option value="name">name — Nombre (Texto)</option>
-                  <option value="price">price — Precio (Número)</option>
+                  <option value="nombre">nombre (Texto)</option>
+                  <option value="precio">precio (Número)</option>
+                  <option value="categoria">categoria (Texto)</option>
                 </select>
               </div>
               <div class="field">
                 <label>Valor a buscar</label>
-                <input type="text" placeholder="Escribe para filtrar por el campo elegido..." disabled />
+                <input type="text" placeholder="Escribe para filtrar..." disabled />
               </div>
+            </div>
+
+            <div class="sub-section">
+              <div class="sub-section-header">
+                <h4>Campos a consultar y mostrar (haz clic para elegir varios y ordenarlos)</h4>
+                <button type="button" class="btn btn-secondary btn-sm" id="reset-live-fields-btn">
+                  Restablecer orden
+                </button>
+              </div>
+              <div class="field-chips" id="live-field-chips"></div>
+              <p class="muted" id="live-selected-summary"></p>
             </div>
           </div>
 
           <div class="live-layout">
             <div class="panel">
               <h3>Tabla Dinámica</h3>
-              <p class="muted">Selecciona un Proyecto, una Tabla conectada y los campos a consultar para operar los registros reales desde tu API.</p>
+              <p class="muted" style="margin-bottom: 12px;">Solo se muestran (y en GraphQL se consultarán) los campos seleccionados en el orden elegido.</p>
+              <div class="table-scroll">
+                <table class="data-table" id="live-preview-table">
+                  <thead id="live-preview-thead"></thead>
+                  <tbody id="live-preview-tbody"></tbody>
+                </table>
+              </div>
             </div>
             <div class="panel">
               <h3>Inspector de Peticiones</h3>
-              <p class="muted">Aquí verás la URL ejecutada, método/query, payload enviado, código HTTP y JSON de respuesta.</p>
+              <p class="muted">Aquí verás la URL ejecutada, la query GraphQL generada solo con los campos elegidos, código HTTP y JSON de respuesta.</p>
+              <pre class="code-preview" id="live-query-preview"></pre>
             </div>
           </div>
         </div>
