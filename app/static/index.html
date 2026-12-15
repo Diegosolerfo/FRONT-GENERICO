@@ -14,7 +14,7 @@
         <div class="brand-logo">FG</div>
         <div>
           <h1>Front Genérico</h1>
-          <span class="badge">Fase 3 · URLs Base</span>
+          <span class="badge">Fase 4 · Tablas</span>
         </div>
       </div>
 
@@ -157,49 +157,72 @@
 
         <!-- Vista: Tablas / Features -->
         <div class="view" id="view-tables">
-          <div class="info-banner">
-            <strong>Fase 1 (Vista previa):</strong> Aquí definirás cada tabla o feature específica, sus endpoints REST o queries/mutations GraphQL y sus campos. Se implementará en la <strong>Fase 4</strong>.
+          <div class="panel filter-bar">
+            <div class="field" style="max-width: 300px;">
+              <label for="tables-project-filter">Filtrar por proyecto</label>
+              <select id="tables-project-filter">
+                <option value="">Todos los proyectos</option>
+              </select>
+            </div>
           </div>
 
-          <div class="panel form-preview-panel">
+          <form class="panel form-panel hidden" id="table-form-panel">
             <div class="panel-header">
-              <h3>Campos del formulario: Tabla / Feature</h3>
-              <span class="tag">Vista previa</span>
+              <h3 id="table-form-title">Nueva Tabla / Feature</h3>
+              <button type="button" class="btn btn-secondary btn-sm" id="table-cancel-btn">Cancelar</button>
             </div>
+            <input type="hidden" id="table-id-input" />
+
             <div class="form-grid">
               <div class="field">
-                <label>Proyecto <span class="req">*</span></label>
-                <select disabled>
-                  <option>Mi Tienda</option>
-                </select>
+                <label for="table-project-input">Proyecto <span class="req">*</span></label>
+                <select id="table-project-input" required></select>
               </div>
               <div class="field">
-                <label>Configuración de URL <span class="req">*</span></label>
-                <select disabled>
-                  <option>Backend Local (REST)</option>
-                </select>
+                <label for="table-url-input">Configuración de URL <span class="req">*</span></label>
+                <select id="table-url-input" required></select>
               </div>
               <div class="field">
-                <label>Nombre de la tabla / feature <span class="req">*</span></label>
-                <input type="text" placeholder="Ej. Productos" disabled />
+                <label for="table-name-input">Nombre de la tabla / feature <span class="req">*</span></label>
+                <input type="text" id="table-name-input" placeholder="Ej. Organizations" required maxlength="120" />
               </div>
               <div class="field">
-                <label>Descripción</label>
-                <input type="text" placeholder="Ej. Catálogo de productos" disabled />
+                <label for="table-desc-input">Descripción</label>
+                <input type="text" id="table-desc-input" placeholder="Ej. Catálogo de organizaciones" maxlength="500" />
               </div>
+              <div class="field">
+                <label for="table-id-field-input">Campo ID en la respuesta</label>
+                <input type="text" id="table-id-field-input" value="id" placeholder="Ej. id o _id" maxlength="100" />
+              </div>
+              <div class="field">
+                <label for="table-data-path-input">Ruta de datos en JSON (opcional)</label>
+                <input type="text" id="table-data-path-input" placeholder="Ej. data.organizations o items" maxlength="200" />
+              </div>
+            </div>
 
-              <div class="field">
-                <label>Ruta específica (si es REST) <span class="req">*</span></label>
-                <input type="text" placeholder="Ej. /products" disabled />
-              </div>
-              <div class="field">
-                <label>Campo ID en la respuesta</label>
-                <input type="text" placeholder="Ej. id o _id" disabled />
-              </div>
-
+            <div class="form-grid" id="table-rest-fields" style="margin-top: 14px;">
               <div class="field field-full">
-                <label>Operaciones GraphQL (si la URL es GraphQL)</label>
-                <textarea rows="2" placeholder="Query listar / Mutations crear, editar y eliminar + ruta de datos (ej. data.products)" disabled></textarea>
+                <label for="table-rest-path-input">Ruta específica (REST)</label>
+                <input type="text" id="table-rest-path-input" placeholder="Ej. /products" maxlength="300" />
+              </div>
+            </div>
+
+            <div class="form-grid hidden" id="table-gql-fields" style="margin-top: 14px;">
+              <div class="field field-full">
+                <label for="table-gql-list-input">Query GraphQL (Listar)</label>
+                <textarea id="table-gql-list-input" rows="2" placeholder="Ej. query { organizations { id name } }"></textarea>
+              </div>
+              <div class="field">
+                <label for="table-gql-create-input">Mutation Crear (opcional)</label>
+                <textarea id="table-gql-create-input" rows="2" placeholder="Ej. mutation($input: ...) { createOrganization(...) { id } }"></textarea>
+              </div>
+              <div class="field">
+                <label for="table-gql-update-input">Mutation Actualizar (opcional)</label>
+                <textarea id="table-gql-update-input" rows="2" placeholder="Ej. mutation($id: ID!, $input: ...) { updateOrganization(...) { id } }"></textarea>
+              </div>
+              <div class="field field-full">
+                <label for="table-gql-delete-input">Mutation Eliminar (opcional)</label>
+                <textarea id="table-gql-delete-input" rows="2" placeholder="Ej. mutation($id: ID!) { deleteOrganization(id: $id) }"></textarea>
               </div>
             </div>
 
@@ -207,7 +230,7 @@
               <div class="sub-section-header">
                 <h4>Campos / Columnas de la tabla</h4>
                 <div class="sub-actions">
-                  <button type="button" class="btn btn-secondary btn-sm" id="detect-fields-btn" title="Disponible al conectar la API">
+                  <button type="button" class="btn btn-secondary btn-sm" id="detect-fields-btn">
                     Detectar desde API
                   </button>
                   <button type="button" class="btn btn-primary btn-sm" id="add-field-btn">
@@ -215,59 +238,43 @@
                   </button>
                 </div>
               </div>
-              <table class="data-table" id="fields-builder-table">
+              <div class="table-scroll">
+                <table class="data-table" id="fields-builder-table">
+                  <thead>
+                    <tr>
+                      <th>Clave JSON *</th>
+                      <th>Etiqueta visible *</th>
+                      <th>Tipo de dato</th>
+                      <th>¿Es ID?</th>
+                      <th>¿Obligatorio?</th>
+                      <th>¿Mostrar en tabla?</th>
+                      <th>¿Editable?</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="fields-builder-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="table-submit-btn">Guardar Tabla</button>
+            </div>
+          </form>
+
+          <div class="panel">
+            <div class="table-scroll">
+              <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Clave JSON *</th>
-                    <th>Etiqueta visible *</th>
-                    <th>Tipo de dato</th>
-                    <th>¿Es ID?</th>
-                    <th>¿Obligatorio?</th>
-                    <th>¿Mostrar en tabla?</th>
-                    <th>¿Editable?</th>
-                    <th></th>
+                    <th>Nombre</th>
+                    <th>Proyecto</th>
+                    <th>URL Base</th>
+                    <th>Campos</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
-                <tbody id="fields-builder-body">
-                  <tr>
-                    <td><input type="text" class="cell-input" value="id" placeholder="id" /></td>
-                    <td><input type="text" class="cell-input" value="ID" placeholder="Etiqueta" /></td>
-                    <td>
-                      <select class="cell-input">
-                        <option>Texto</option>
-                        <option selected>Número</option>
-                        <option>Booleano</option>
-                        <option>Fecha</option>
-                        <option>Lista / Select</option>
-                        <option>JSON</option>
-                      </select>
-                    </td>
-                    <td><input type="checkbox" checked /></td>
-                    <td><input type="checkbox" /></td>
-                    <td><input type="checkbox" checked /></td>
-                    <td><input type="checkbox" /></td>
-                    <td><button type="button" class="btn-icon remove-field-btn" title="Quitar campo">✕</button></td>
-                  </tr>
-                  <tr>
-                    <td><input type="text" class="cell-input" value="name" placeholder="clave" /></td>
-                    <td><input type="text" class="cell-input" value="Nombre" placeholder="Etiqueta" /></td>
-                    <td>
-                      <select class="cell-input">
-                        <option selected>Texto</option>
-                        <option>Número</option>
-                        <option>Booleano</option>
-                        <option>Fecha</option>
-                        <option>Lista / Select</option>
-                        <option>JSON</option>
-                      </select>
-                    </td>
-                    <td><input type="checkbox" /></td>
-                    <td><input type="checkbox" checked /></td>
-                    <td><input type="checkbox" checked /></td>
-                    <td><input type="checkbox" checked /></td>
-                    <td><button type="button" class="btn-icon remove-field-btn" title="Quitar campo">✕</button></td>
-                  </tr>
-                </tbody>
+                <tbody id="tables-list-body"></tbody>
               </table>
             </div>
           </div>
