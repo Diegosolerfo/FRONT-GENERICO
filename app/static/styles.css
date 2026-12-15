@@ -184,6 +184,36 @@ body {
   background: var(--primary-hover);
 }
 
+.btn-secondary {
+  background: var(--bg-hover);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--border);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.btn-icon {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.btn-icon:hover {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.12);
+}
+
 .content-body {
   padding: 28px 32px;
 }
@@ -380,11 +410,44 @@ body {
   border-top: 1px solid var(--border);
 }
 
+.sub-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .sub-section h4 {
   font-size: 13px;
   font-weight: 600;
-  margin-bottom: 10px;
   color: var(--text-muted);
+  margin-bottom: 0;
+}
+
+.sub-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cell-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.live-toolbar {
+  margin-bottom: 16px;
+}
+
+.live-selectors {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .muted {
@@ -417,7 +480,8 @@ body {
     grid-template-columns: 1fr;
   }
   .live-layout,
-  .form-grid {
+  .form-grid,
+  .live-selectors {
     grid-template-columns: 1fr;
   }
 }
