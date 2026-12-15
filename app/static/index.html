@@ -88,6 +88,23 @@
               <div class="card-meta">0 URLs · 0 Tablas</div>
             </article>
           </div>
+
+          <div class="panel form-preview-panel">
+            <div class="panel-header">
+              <h3>Campos del formulario: Proyecto</h3>
+              <span class="tag">Vista previa</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Nombre del proyecto <span class="req">*</span></label>
+                <input type="text" placeholder="Ej. Mi Tienda" disabled />
+              </div>
+              <div class="field field-full">
+                <label>Descripción</label>
+                <textarea rows="2" placeholder="Ej. Microservicios de catálogo, órdenes y clientes" disabled></textarea>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Vista: URLs Base -->
@@ -124,6 +141,40 @@
               </tbody>
             </table>
           </div>
+
+          <div class="panel form-preview-panel">
+            <div class="panel-header">
+              <h3>Campos del formulario: Configuración de URL</h3>
+              <span class="tag">Vista previa</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Proyecto <span class="req">*</span></label>
+                <select disabled>
+                  <option>Mi Tienda</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Nombre de la conexión <span class="req">*</span></label>
+                <input type="text" placeholder="Ej. Backend Local" disabled />
+              </div>
+              <div class="field">
+                <label>Tipo de API <span class="req">*</span></label>
+                <select disabled>
+                  <option>REST</option>
+                  <option>GraphQL</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>URL Base <span class="req">*</span></label>
+                <input type="url" placeholder="Ej. http://localhost:3000/api" disabled />
+              </div>
+              <div class="field field-full">
+                <label>Headers / Autenticación (JSON opcional)</label>
+                <textarea rows="2" placeholder='Ej. {"Authorization": "Bearer tu-token"}' disabled></textarea>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Vista: Tablas / Features -->
@@ -131,10 +182,94 @@
           <div class="info-banner">
             <strong>Fase 1 (Vista previa):</strong> Aquí definirás cada tabla o feature específica, sus endpoints REST o queries/mutations GraphQL y sus campos. Se implementará en la <strong>Fase 4</strong>.
           </div>
-          <div class="panel empty-panel">
-            <div class="empty-icon">📋</div>
-            <h3>Constructor de Tablas y Campos</h3>
-            <p>Podrás configurar columnas, tipos de dato (texto, número, booleano, fecha), campos obligatorios y rutas CRUD por cada recurso.</p>
+
+          <div class="panel form-preview-panel">
+            <div class="panel-header">
+              <h3>Campos del formulario: Tabla / Feature</h3>
+              <span class="tag">Vista previa</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Proyecto <span class="req">*</span></label>
+                <select disabled>
+                  <option>Mi Tienda</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Configuración de URL <span class="req">*</span></label>
+                <select disabled>
+                  <option>Backend Local (REST)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Nombre de la tabla / feature <span class="req">*</span></label>
+                <input type="text" placeholder="Ej. Productos" disabled />
+              </div>
+              <div class="field">
+                <label>Descripción</label>
+                <input type="text" placeholder="Ej. Catálogo de productos" disabled />
+              </div>
+
+              <div class="field">
+                <label>Ruta específica (si es REST) <span class="req">*</span></label>
+                <input type="text" placeholder="Ej. /products" disabled />
+              </div>
+              <div class="field">
+                <label>Campo ID en la respuesta</label>
+                <input type="text" placeholder="Ej. id o _id" disabled />
+              </div>
+
+              <div class="field field-full">
+                <label>Operaciones GraphQL (si la URL es GraphQL)</label>
+                <textarea rows="2" placeholder="Query listar / Mutations crear, editar y eliminar + ruta de datos (ej. data.products)" disabled></textarea>
+              </div>
+            </div>
+
+            <div class="sub-section">
+              <h4>Campos / Columnas de la tabla</h4>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Clave JSON *</th>
+                    <th>Etiqueta visible *</th>
+                    <th>Tipo de dato</th>
+                    <th>¿Es ID?</th>
+                    <th>¿Obligatorio?</th>
+                    <th>¿Mostrar en tabla?</th>
+                    <th>¿Editable?</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>id</code></td>
+                    <td>ID</td>
+                    <td>Número</td>
+                    <td>Sí</td>
+                    <td>No</td>
+                    <td>Sí</td>
+                    <td>No</td>
+                  </tr>
+                  <tr>
+                    <td><code>name</code></td>
+                    <td>Nombre</td>
+                    <td>Texto</td>
+                    <td>No</td>
+                    <td>Sí</td>
+                    <td>Sí</td>
+                    <td>Sí</td>
+                  </tr>
+                  <tr>
+                    <td><code>price</code></td>
+                    <td>Precio</td>
+                    <td>Número</td>
+                    <td>No</td>
+                    <td>Sí</td>
+                    <td>Sí</td>
+                    <td>Sí</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
