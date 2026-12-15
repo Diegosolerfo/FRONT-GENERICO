@@ -51,6 +51,10 @@ function switchView(viewName) {
   viewTitle.textContent = cfg.title;
   viewSubtitle.textContent = cfg.subtitle;
   primaryActionBtn.textContent = cfg.actionLabel;
+
+  if (viewName === "live" && getActiveLiveTable()) {
+    executeLiveList();
+  }
 }
 
 navItems.forEach((btn) => {
@@ -853,6 +857,9 @@ function onLiveTableChanged() {
       table.fields.map((f) => `<option value="${escapeHtml(f.field_key)}">${escapeHtml(f.label)} (${escapeHtml(f.field_key)})</option>`).join("");
   }
   renderLiveFieldPreview();
+  if (currentView === "live") {
+    executeLiveList();
+  }
 }
 
 function getFilteredLiveRows() {
