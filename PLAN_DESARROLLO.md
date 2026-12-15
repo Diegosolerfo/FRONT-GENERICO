@@ -40,7 +40,7 @@ La regla de trabajo es: **terminamos una fase, la corres y la revisas en tu nave
 
 ---
 
-## Fase 4: Constructor de Tablas / Features y Campos
+## Fase 4: Constructor de Tablas / Features y Campos ✅ Completada
 **Objetivo:** Definir cada tabla específica de un proyecto usando una URL configurada, sus endpoints/queries y sus columnas.
 
 - **Tareas:**
