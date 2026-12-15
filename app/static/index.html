@@ -14,7 +14,7 @@
         <div class="brand-logo">FG</div>
         <div>
           <h1>Front Genérico</h1>
-          <span class="badge">Fase 2 · Proyectos</span>
+          <span class="badge">Fase 3 · URLs Base</span>
         </div>
       </div>
 
@@ -91,70 +91,66 @@
 
         <!-- Vista: URLs Base -->
         <div class="view" id="view-urls">
-          <div class="info-banner">
-            <strong>Fase 1 (Vista previa):</strong> Aquí registrarás la URL general de cada proyecto o microservicio (REST o GraphQL) y sus headers. Se implementará en la <strong>Fase 3</strong>.
-          </div>
-          <div class="panel">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Nombre</th>
-                  <th>Proyecto</th>
-                  <th>Tipo</th>
-                  <th>URL Base</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Backend Local</td>
-                  <td>Mi Tienda</td>
-                  <td><span class="pill pill-rest">REST</span></td>
-                  <td><code>http://localhost:3000/api</code></td>
-                  <td><span class="muted">Ejemplo</span></td>
-                </tr>
-                <tr>
-                  <td>API Gateway</td>
-                  <td>Portal Interno</td>
-                  <td><span class="pill pill-gql">GraphQL</span></td>
-                  <td><code>https://api.ejemplo.com/graphql</code></td>
-                  <td><span class="muted">Ejemplo</span></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="panel filter-bar">
+            <div class="field" style="max-width: 300px;">
+              <label for="urls-project-filter">Filtrar por proyecto</label>
+              <select id="urls-project-filter">
+                <option value="">Todos los proyectos</option>
+              </select>
+            </div>
           </div>
 
-          <div class="panel form-preview-panel">
+          <form class="panel form-panel hidden" id="url-form-panel">
             <div class="panel-header">
-              <h3>Campos del formulario: Configuración de URL</h3>
-              <span class="tag">Vista previa</span>
+              <h3 id="url-form-title">Nueva Configuración de URL</h3>
+              <button type="button" class="btn btn-secondary btn-sm" id="url-cancel-btn">Cancelar</button>
             </div>
+            <input type="hidden" id="url-id-input" />
             <div class="form-grid">
               <div class="field">
-                <label>Proyecto <span class="req">*</span></label>
-                <select disabled>
-                  <option>Mi Tienda</option>
+                <label for="url-project-input">Proyecto <span class="req">*</span></label>
+                <select id="url-project-input" required></select>
+              </div>
+              <div class="field">
+                <label for="url-name-input">Nombre de la conexión <span class="req">*</span></label>
+                <input type="text" id="url-name-input" placeholder="Ej. Backend Local" required maxlength="120" />
+              </div>
+              <div class="field">
+                <label for="url-type-input">Tipo de API <span class="req">*</span></label>
+                <select id="url-type-input" required>
+                  <option value="REST">REST</option>
+                  <option value="GraphQL">GraphQL</option>
                 </select>
               </div>
               <div class="field">
-                <label>Nombre de la conexión <span class="req">*</span></label>
-                <input type="text" placeholder="Ej. Backend Local" disabled />
-              </div>
-              <div class="field">
-                <label>Tipo de API <span class="req">*</span></label>
-                <select disabled>
-                  <option>REST</option>
-                  <option>GraphQL</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>URL Base <span class="req">*</span></label>
-                <input type="url" placeholder="Ej. http://localhost:3000/api" disabled />
+                <label for="url-base-input">URL Base <span class="req">*</span></label>
+                <input type="url" id="url-base-input" placeholder="Ej. http://localhost:3000/api" required maxlength="500" />
               </div>
               <div class="field field-full">
-                <label>Headers / Autenticación (JSON opcional)</label>
-                <textarea rows="2" placeholder='Ej. {"Authorization": "Bearer tu-token"}' disabled></textarea>
+                <label for="url-headers-input">Headers / Autenticación (JSON opcional)</label>
+                <textarea id="url-headers-input" rows="2" placeholder='{"Authorization": "Bearer tu-token"}'>{}</textarea>
               </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="url-submit-btn">Guardar URL</button>
+            </div>
+          </form>
+
+          <div class="panel">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Proyecto</th>
+                    <th>Tipo</th>
+                    <th>URL Base</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="urls-table-body"></tbody>
+              </table>
             </div>
           </div>
         </div>

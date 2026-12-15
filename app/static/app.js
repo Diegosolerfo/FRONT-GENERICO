@@ -99,6 +99,7 @@ function closeProjectForm() {
 }
 
 function renderProjects(projects) {
+  syncProjectSelects(projects);
   if (!projectsGrid) return;
   if (projects.length === 0) {
     projectsGrid.innerHTML = `
@@ -215,8 +216,225 @@ primaryActionBtn.addEventListener("click", () => {
     openProjectForm();
     return;
   }
+  if (currentView === "urls") {
+    openUrlForm();
+    return;
+  }
   showToast("Esta acción se conectará en la siguiente fase.");
 });
+
+// --- Fase 3: CRUD real de URLs Base ---
+const urlsProjectFilter = document.getElementById("urls-project-filter");
+const urlFormPanel = document.getElementById("url-form-panel");
+const urlFormTitle = document.getElementById("url-form-title");
+const urlIdInput = document.getElementById("url-id-input");
+const urlProjectInput = document.getElementById("url-project-input");
+const urlNameInput = document.getElementById("url-name-input");
+const urlTypeInput = document.getElementById("url-type-input");
+const urlBaseInput = document.getElementById("url-base-input");
+const urlHeadersInput = document.getElementById("url-headers-input");
+const urlCancelBtn = document.getElementById("url-cancel-btn");
+const urlsTableBody = document.getElementById("urls-table-body");
+
+let urlsCache = [];
+const urlTestStatus = {};
+
+function syncProjectSelects(projects) {
+  if (urlsProjectFilter) {
+    const prev = urlsProjectFilter.value;
+    urlsProjectFilter.innerHTML =
+      '<option value="">Todos los proyectos</option>' +
+      projects.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+    urlsProjectFilter.value = prev;
+  }
+  if (urlProjectInput) {
+    const prev = urlProjectInput.value;
+    urlProjectInput.innerHTML = projects.length
+      ? projects.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("")
+      : '<option value="">Crea un proyecto primero</option>';
+    if (prev && projects.some((p) => String(p.id) === prev)) {
+      urlProjectInput.value = prev;
+    }
+  }
+}
+
+function openUrlForm(urlConfig = null) {
+  if (!urlFormPanel) return;
+  if (projectsCache.length === 0) {
+    showToast("Primero crea al menos un Proyecto en la pestaña Proyectos.");
+    return;
+  }
+  if (urlConfig) {
+    urlFormTitle.textContent = "Editar Configuración de URL";
+    urlIdInput.value = urlConfig.id;
+    urlProjectInput.value = String(urlConfig.project_id);
+    urlNameInput.value = urlConfig.name;
+    urlTypeInput.value = urlConfig.api_type;
+    urlBaseInput.value = urlConfig.base_url;
+    urlHeadersInput.value = urlConfig.headers_json || "{}";
+  } else {
+    urlFormTitle.textContent = "Nueva Configuración de URL";
+    urlIdInput.value = "";
+    urlProjectInput.value = urlsProjectFilter?.value || String(projectsCache[0].id);
+    urlNameInput.value = "";
+    urlTypeInput.value = "REST";
+    urlBaseInput.value = "";
+    urlHeadersInput.value = "{}";
+  }
+  urlFormPanel.classList.remove("hidden");
+  urlNameInput.focus();
+}
+
+function closeUrlForm() {
+  if (!urlFormPanel) return;
+  urlFormPanel.classList.add("hidden");
+  urlFormPanel.reset();
+  urlIdInput.value = "";
+}
+
+function renderUrls(urls) {
+  if (!urlsTableBody) return;
+  if (urls.length === 0) {
+    urlsTableBody.innerHTML = `
+      <tr>
+        <td colspan="6" class="muted" style="text-align:center; padding: 28px;">
+          No hay URLs configuradas todavía. Haz clic en <strong>+ Nueva URL</strong> para agregar una.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  urlsTableBody.innerHTML = urls
+    .map((u) => {
+      const typePill = u.api_type === "GraphQL" ? "pill-gql" : "pill-rest";
+      const testInfo = urlTestStatus[u.id];
+      let statusHtml = '<span class="muted">Sin probar</span>';
+      if (testInfo) {
+        statusHtml = testInfo.ok
+          ? `<span class="pill pill-ok">HTTP ${testInfo.status_code} · ${testInfo.latency_ms}ms</span>`
+          : `<span class="pill pill-err" title="${escapeHtml(testInfo.message)}">Error</span>`;
+      }
+      return `
+        <tr>
+          <td><strong>${escapeHtml(u.name)}</strong></td>
+          <td>${escapeHtml(u.project_name)}</td>
+          <td><span class="pill ${typePill}">${escapeHtml(u.api_type)}</span></td>
+          <td><code>${escapeHtml(u.base_url)}</code></td>
+          <td>${statusHtml}</td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="btn btn-secondary btn-sm test-url-btn" data-id="${u.id}">Probar</button>
+              <button type="button" class="btn btn-secondary btn-sm edit-url-btn" data-id="${u.id}">Editar</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm delete-url-btn" data-id="${u.id}">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+async function loadUrls() {
+  const projectId = urlsProjectFilter?.value || "";
+  const query = projectId ? `?project_id=${encodeURIComponent(projectId)}` : "";
+  try {
+    const res = await fetch(`/api/internal/urls${query}`);
+    if (!res.ok) throw new Error("No se pudieron cargar las URLs");
+    urlsCache = await res.json();
+    renderUrls(urlsCache);
+  } catch (err) {
+    showToast(err.message || "Error al cargar URLs");
+  }
+}
+
+if (urlsProjectFilter) {
+  urlsProjectFilter.addEventListener("change", loadUrls);
+}
+
+if (urlCancelBtn) {
+  urlCancelBtn.addEventListener("click", closeUrlForm);
+}
+
+if (urlFormPanel) {
+  urlFormPanel.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = urlIdInput.value.trim();
+    const payload = {
+      project_id: Number(urlProjectInput.value),
+      name: urlNameInput.value.trim(),
+      api_type: urlTypeInput.value,
+      base_url: urlBaseInput.value.trim(),
+      headers_json: urlHeadersInput.value.trim() || "{}",
+    };
+    const isEdit = Boolean(id);
+    const endpoint = isEdit ? `/api/internal/urls/${id}` : "/api/internal/urls";
+    const method = isEdit ? "PUT" : "POST";
+
+    try {
+      const res = await fetch(endpoint, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = Array.isArray(data.detail) ? data.detail[0]?.msg : data.detail;
+        throw new Error(msg || "No se pudo guardar la URL");
+      }
+      closeUrlForm();
+      await loadUrls();
+      showToast(isEdit ? "URL actualizada" : "URL creada");
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+}
+
+if (urlsTableBody) {
+  urlsTableBody.addEventListener("click", async (e) => {
+    const testBtn = e.target.closest(".test-url-btn");
+    if (testBtn) {
+      const id = Number(testBtn.dataset.id);
+      testBtn.disabled = true;
+      testBtn.textContent = "Probando...";
+      try {
+        const res = await fetch(`/api/internal/urls/${id}/test`, { method: "POST" });
+        const result = await res.json();
+        urlTestStatus[id] = result;
+        renderUrls(urlsCache);
+        showToast(result.message);
+      } catch {
+        showToast("Error al probar la conexión");
+      }
+      return;
+    }
+
+    const editBtn = e.target.closest(".edit-url-btn");
+    if (editBtn) {
+      const id = Number(editBtn.dataset.id);
+      const urlConfig = urlsCache.find((u) => u.id === id);
+      if (urlConfig) openUrlForm(urlConfig);
+      return;
+    }
+
+    const deleteBtn = e.target.closest(".delete-url-btn");
+    if (deleteBtn) {
+      const id = Number(deleteBtn.dataset.id);
+      const urlConfig = urlsCache.find((u) => u.id === id);
+      if (!urlConfig) return;
+      if (!confirm(`¿Seguro que deseas eliminar la URL "${urlConfig.name}"?`)) return;
+      try {
+        const res = await fetch(`/api/internal/urls/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error("No se pudo eliminar la URL");
+        await loadUrls();
+        showToast("URL eliminada");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+  });
+}
 
 const addFieldBtn = document.getElementById("add-field-btn");
 const detectFieldsBtn = document.getElementById("detect-fields-btn");
@@ -392,4 +610,4 @@ async function checkServerHealth() {
 }
 
 checkServerHealth();
-loadProjects();
+loadProjects().then(loadUrls);
