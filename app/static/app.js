@@ -224,7 +224,9 @@ primaryActionBtn.addEventListener("click", () => {
     openTableForm();
     return;
   }
-  showToast("Esta acción se conectará en la siguiente fase.");
+  if (currentView === "live") {
+    executeLiveList();
+  }
 });
 
 // --- Fase 3: CRUD real de URLs Base ---
@@ -254,7 +256,11 @@ function syncProjectSelects(projects) {
     sel.value = prev;
   });
 
-  const formSelects = [urlProjectInput, document.getElementById("table-project-input")];
+  const formSelects = [
+    urlProjectInput,
+    document.getElementById("table-project-input"),
+    document.getElementById("live-project-select"),
+  ];
   formSelects.forEach((sel) => {
     if (!sel) return;
     const prev = sel.value;
@@ -634,6 +640,7 @@ async function loadTables() {
     if (!res.ok) throw new Error("No se pudieron cargar las tablas");
     tablesCache = await res.json();
     renderTablesList(tablesCache);
+    syncLiveTableOptions();
   } catch (err) {
     showToast(err.message || "Error al cargar tablas");
   }
@@ -776,94 +783,260 @@ if (tablesListBody) {
   });
 }
 
-// Vista en Vivo: seleccionador múltiple de campos con orden (ej. 1, 3, 4, 2)
-const DEMO_FIELDS = [
-  { key: "id", label: "1. ID" },
-  { key: "nombre", label: "2. Nombre" },
-  { key: "precio", label: "3. Precio" },
-  { key: "categoria", label: "4. Categoría" },
-  { key: "stock", label: "5. Stock" },
-  { key: "sku", label: "6. SKU" },
-  { key: "marca", label: "7. Marca" },
-  { key: "activo", label: "8. Activo" },
-  { key: "creado", label: "9. Creado" },
-  { key: "descripcion", label: "10. Descripción" },
-];
+// --- Fase 5: Vista en Vivo (CRUD Real + Selector múltiple + Inspector) ---
+const liveProjectSelect = document.getElementById("live-project-select");
+const liveTableSelect = document.getElementById("live-table-select");
+const liveFilterField = document.getElementById("live-filter-field");
+const liveSearchInput = document.getElementById("live-search-input");
+const liveChipsContainer = document.getElementById("live-field-chips");
+const resetLiveFieldsBtn = document.getElementById("reset-live-fields-btn");
+const liveNewRecordBtn = document.getElementById("live-new-record-btn");
+const liveRecordFormPanel = document.getElementById("live-record-form-panel");
+const liveRecordFormTitle = document.getElementById("live-record-form-title");
+const liveRecordIdInput = document.getElementById("live-record-id-input");
+const liveRecordFormFields = document.getElementById("live-record-form-fields");
+const liveRecordCancelBtn = document.getElementById("live-record-cancel-btn");
+const livePreviewTbody = document.getElementById("live-preview-tbody");
 
-const DEMO_ROWS = [
-  {
-    id: 101,
-    nombre: "Teclado Mecánico",
-    precio: "$85",
-    categoria: "Periféricos",
-    stock: 14,
-    sku: "TEC-101",
-    marca: "KeyPro",
-    activo: "Sí",
-    creado: "2026-12-01",
-    descripcion: "Switch rojo compacto",
-  },
-  {
-    id: 102,
-    nombre: "Monitor 27\"",
-    precio: "$290",
-    categoria: "Pantallas",
-    stock: 6,
-    sku: "MON-270",
-    marca: "VisionX",
-    activo: "Sí",
-    creado: "2026-12-05",
-    descripcion: "Panel IPS 144Hz",
-  },
-];
+let selectedLiveFields = [];
+let liveRowsCache = [];
 
-let selectedLiveFields = ["id", "precio", "categoria", "nombre"]; // ejemplo 1, 3, 4, 2
+function getActiveLiveTable() {
+  const tableId = Number(liveTableSelect?.value);
+  return tablesCache.find((t) => t.id === tableId) || null;
+}
+
+function formatCellValue(val) {
+  if (val === null || val === undefined) return '<span class="muted">—</span>';
+  if (typeof val === "boolean") return val ? "Sí" : "No";
+  if (typeof val === "object") {
+    const label = val.name || val.acronym || val.code || val.title || val.id;
+    return label !== undefined
+      ? `<span title="${escapeHtml(JSON.stringify(val))}">${escapeHtml(String(label))}</span>`
+      : `<code>${escapeHtml(JSON.stringify(val))}</code>`;
+  }
+  return escapeHtml(String(val));
+}
+
+function syncLiveTableOptions() {
+  if (!liveProjectSelect || !liveTableSelect) return;
+  const projectId = Number(liveProjectSelect.value);
+  const projectTables = tablesCache.filter((t) => t.project_id === projectId);
+  const prev = liveTableSelect.value;
+  liveTableSelect.innerHTML = projectTables.length
+    ? projectTables.map((t) => `<option value="${t.id}">${escapeHtml(t.name)} (${t.api_type})</option>`).join("")
+    : '<option value="">Sin tablas en este proyecto</option>';
+  if (prev && projectTables.some((t) => String(t.id) === prev)) {
+    liveTableSelect.value = prev;
+  }
+  onLiveTableChanged();
+}
+
+function onLiveTableChanged() {
+  const table = getActiveLiveTable();
+  liveRowsCache = [];
+  if (!table) {
+    selectedLiveFields = [];
+    if (liveFilterField) liveFilterField.innerHTML = '<option value="all">Todos los campos</option>';
+    renderLiveFieldPreview();
+    return;
+  }
+  selectedLiveFields = table.fields
+    .filter((f) => f.show_in_table)
+    .map((f) => f.field_key);
+  if (selectedLiveFields.length === 0) {
+    selectedLiveFields = table.fields.map((f) => f.field_key);
+  }
+  if (liveFilterField) {
+    liveFilterField.innerHTML =
+      '<option value="all">Todos los campos</option>' +
+      table.fields.map((f) => `<option value="${escapeHtml(f.field_key)}">${escapeHtml(f.label)} (${escapeHtml(f.field_key)})</option>`).join("");
+  }
+  renderLiveFieldPreview();
+}
+
+function getFilteredLiveRows() {
+  const term = (liveSearchInput?.value || "").trim().toLowerCase();
+  if (!term) return liveRowsCache;
+  const fieldKey = liveFilterField?.value || "all";
+  return liveRowsCache.filter((row) => {
+    if (fieldKey !== "all") {
+      const val = row[fieldKey];
+      const text = typeof val === "object" && val !== null ? JSON.stringify(val) : String(val ?? "");
+      return text.toLowerCase().includes(term);
+    }
+    return Object.values(row).some((val) => {
+      const text = typeof val === "object" && val !== null ? JSON.stringify(val) : String(val ?? "");
+      return text.toLowerCase().includes(term);
+    });
+  });
+}
 
 function renderLiveFieldPreview() {
+  const table = getActiveLiveTable();
   const chipsEl = document.getElementById("live-field-chips");
   const summaryEl = document.getElementById("live-selected-summary");
   const theadEl = document.getElementById("live-preview-thead");
   const tbodyEl = document.getElementById("live-preview-tbody");
-  const queryEl = document.getElementById("live-query-preview");
-  if (!chipsEl || !theadEl || !tbodyEl || !queryEl) return;
+  if (!chipsEl || !theadEl || !tbodyEl) return;
 
-  chipsEl.innerHTML = DEMO_FIELDS.map((f) => {
-    const orderIdx = selectedLiveFields.indexOf(f.key);
-    const isSelected = orderIdx !== -1;
-    return `
-      <button type="button" class="field-chip ${isSelected ? "selected" : ""}" data-field="${f.key}">
-        ${isSelected ? `<span class="chip-order">${orderIdx + 1}</span>` : ""}
-        <span>${f.label}</span>
-      </button>
-    `;
-  }).join("");
+  if (!table) {
+    chipsEl.innerHTML = "";
+    summaryEl.textContent = "Selecciona un proyecto y una tabla configurada.";
+    theadEl.innerHTML = "";
+    tbodyEl.innerHTML = '<tr><td class="muted">No hay tabla seleccionada.</td></tr>';
+    return;
+  }
+
+  chipsEl.innerHTML = table.fields
+    .map((f, idx) => {
+      const orderIdx = selectedLiveFields.indexOf(f.field_key);
+      const isSelected = orderIdx !== -1;
+      return `
+        <button type="button" class="field-chip ${isSelected ? "selected" : ""}" data-field="${escapeHtml(f.field_key)}">
+          ${isSelected ? `<span class="chip-order">${orderIdx + 1}</span>` : ""}
+          <span>${idx + 1}. ${escapeHtml(f.label)}</span>
+        </button>
+      `;
+    })
+    .join("");
 
   if (selectedLiveFields.length === 0) {
     summaryEl.textContent = "Ningún campo seleccionado. Haz clic en los campos que quieras ver.";
     theadEl.innerHTML = "";
-    tbodyEl.innerHTML = `<tr><td class="muted">Selecciona al menos un campo para mostrar la tabla.</td></tr>`;
-    queryEl.textContent = "# Selecciona al menos un campo";
+    tbodyEl.innerHTML = '<tr><td class="muted">Selecciona al menos un campo para mostrar la tabla.</td></tr>';
     return;
   }
 
-  summaryEl.textContent = `Orden activo (${selectedLiveFields.length}/${DEMO_FIELDS.length}): ${selectedLiveFields.join(" → ")}`;
+  summaryEl.textContent = `Orden activo (${selectedLiveFields.length}/${table.fields.length}): ${selectedLiveFields.join(" → ")}`;
 
-  theadEl.innerHTML = `<tr>${selectedLiveFields
-    .map((key) => {
-      const f = DEMO_FIELDS.find((item) => item.key === key);
-      return `<th>${f ? f.label : key}</th>`;
+  theadEl.innerHTML =
+    `<tr>${selectedLiveFields
+      .map((key) => {
+        const f = table.fields.find((item) => item.field_key === key);
+        return `<th>${escapeHtml(f ? f.label : key)}</th>`;
+      })
+      .join("")}<th>Acciones</th></tr>`;
+
+  const rows = getFilteredLiveRows();
+  if (rows.length === 0) {
+    tbodyEl.innerHTML = `<tr><td colspan="${selectedLiveFields.length + 1}" class="muted">Sin registros cargados. Haz clic en <strong>Recargar Datos</strong>.</td></tr>`;
+    return;
+  }
+
+  const idField = table.id_field || "id";
+  tbodyEl.innerHTML = rows
+    .map((row, rowIdx) => {
+      const recId = row[idField];
+      const cells = selectedLiveFields.map((key) => `<td>${formatCellValue(row[key])}</td>`).join("");
+      return `
+        <tr>
+          ${cells}
+          <td>
+            <div class="table-actions">
+              <button type="button" class="btn btn-secondary btn-sm live-edit-row-btn" data-idx="${rowIdx}">Editar</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm live-delete-row-btn" data-id="${escapeHtml(recId ?? "")}">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      `;
     })
-    .join("")}</tr>`;
-
-  tbodyEl.innerHTML = DEMO_ROWS.map(
-    (row) =>
-      `<tr>${selectedLiveFields.map((key) => `<td>${row[key] ?? ""}</td>`).join("")}</tr>`
-  ).join("");
-
-  queryEl.textContent = `query {\n  products {\n    ${selectedLiveFields.join("\n    ")}\n  }\n}`;
+    .join("");
 }
 
-const liveChipsContainer = document.getElementById("live-field-chips");
+function updateInspector(result) {
+  const metaEl = document.getElementById("live-inspector-meta");
+  const codeEl = document.getElementById("live-query-preview");
+  if (!metaEl || !codeEl) return;
+  metaEl.textContent = result.status_code
+    ? `HTTP ${result.status_code} · ${result.latency_ms}ms`
+    : `Error · ${result.latency_ms}ms`;
+  codeEl.textContent = JSON.stringify(
+    {
+      request: result.request_info,
+      error: result.error,
+      response: result.raw_response,
+    },
+    null,
+    2
+  );
+}
+
+async function executeLiveList() {
+  const table = getActiveLiveTable();
+  if (!table) {
+    showToast("Selecciona primero una tabla configurada.");
+    return;
+  }
+  try {
+    const res = await fetch(`/api/internal/live/${table.id}/execute`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "list", selected_fields: selectedLiveFields }),
+    });
+    const result = await res.json();
+    updateInspector(result);
+    if (!result.ok) {
+      showToast(result.error || "Error al consultar la API");
+      return;
+    }
+    liveRowsCache = Array.isArray(result.rows) ? result.rows : [];
+    renderLiveFieldPreview();
+    showToast(`${liveRowsCache.length} registros cargados`);
+  } catch {
+    showToast("Error al ejecutar la consulta en vivo");
+  }
+}
+
+function openLiveRecordForm(row = null) {
+  const table = getActiveLiveTable();
+  if (!table || !liveRecordFormPanel) return;
+  const editableFields = table.fields.filter((f) => f.is_editable);
+  if (editableFields.length === 0) {
+    showToast("Esta tabla no tiene campos marcados como editables.");
+    return;
+  }
+  const idField = table.id_field || "id";
+  liveRecordFormTitle.textContent = row ? `Editar registro (#${row[idField]})` : `Nuevo registro en ${table.name}`;
+  liveRecordIdInput.value = row ? String(row[idField] ?? "") : "";
+
+  liveRecordFormFields.innerHTML = editableFields
+    .map((f) => {
+      const val = row ? row[f.field_key] : "";
+      const req = f.is_required ? "required" : "";
+      const star = f.is_required ? ' <span class="req">*</span>' : "";
+      if (f.data_type === "boolean") {
+        return `
+          <div class="field">
+            <label><input type="checkbox" class="live-input" data-key="${escapeHtml(f.field_key)}" data-type="boolean" ${val ? "checked" : ""} /> ${escapeHtml(f.label)}${star}</label>
+          </div>
+        `;
+      }
+      const inputType = f.data_type === "number" ? "number" : f.data_type === "date" ? "date" : "text";
+      const strVal = typeof val === "object" && val !== null ? JSON.stringify(val) : (val ?? "");
+      return `
+        <div class="field">
+          <label>${escapeHtml(f.label)}${star}</label>
+          <input type="${inputType}" class="live-input" data-key="${escapeHtml(f.field_key)}" data-type="${f.data_type}" value="${escapeHtml(strVal)}" ${req} />
+        </div>
+      `;
+    })
+    .join("");
+
+  liveRecordFormPanel.classList.remove("hidden");
+}
+
+function closeLiveRecordForm() {
+  if (!liveRecordFormPanel) return;
+  liveRecordFormPanel.classList.add("hidden");
+  liveRecordIdInput.value = "";
+}
+
+if (liveProjectSelect) liveProjectSelect.addEventListener("change", syncLiveTableOptions);
+if (liveTableSelect) liveTableSelect.addEventListener("change", onLiveTableChanged);
+if (liveSearchInput) liveSearchInput.addEventListener("input", renderLiveFieldPreview);
+if (liveFilterField) liveFilterField.addEventListener("change", renderLiveFieldPreview);
+
 if (liveChipsContainer) {
   liveChipsContainer.addEventListener("click", (e) => {
     const chip = e.target.closest(".field-chip");
@@ -879,15 +1052,101 @@ if (liveChipsContainer) {
   });
 }
 
-const resetLiveFieldsBtn = document.getElementById("reset-live-fields-btn");
 if (resetLiveFieldsBtn) {
-  resetLiveFieldsBtn.addEventListener("click", () => {
-    selectedLiveFields = ["id", "precio", "categoria", "nombre"];
-    renderLiveFieldPreview();
+  resetLiveFieldsBtn.addEventListener("click", onLiveTableChanged);
+}
+
+if (liveNewRecordBtn) {
+  liveNewRecordBtn.addEventListener("click", () => openLiveRecordForm());
+}
+
+if (liveRecordCancelBtn) {
+  liveRecordCancelBtn.addEventListener("click", closeLiveRecordForm);
+}
+
+if (liveRecordFormPanel) {
+  liveRecordFormPanel.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const table = getActiveLiveTable();
+    if (!table) return;
+    const recordId = liveRecordIdInput.value.trim();
+    const payload = {};
+    liveRecordFormFields.querySelectorAll(".live-input").forEach((el) => {
+      const key = el.dataset.key;
+      const dt = el.dataset.type;
+      if (dt === "boolean") {
+        payload[key] = el.checked;
+      } else if (dt === "number") {
+        payload[key] = el.value === "" ? null : Number(el.value);
+      } else if (dt === "json") {
+        try {
+          payload[key] = el.value.trim() ? JSON.parse(el.value) : null;
+        } catch {
+          payload[key] = el.value;
+        }
+      } else {
+        payload[key] = el.value;
+      }
+    });
+
+    const isEdit = Boolean(recordId);
+    const res = await fetch(`/api/internal/live/${table.id}/execute`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: isEdit ? "update" : "create",
+        record_id: isEdit ? recordId : null,
+        payload,
+      }),
+    });
+    const result = await res.json();
+    updateInspector(result);
+    if (!result.ok) {
+      showToast(result.error || "Error al guardar el registro");
+      return;
+    }
+    closeLiveRecordForm();
+    showToast(isEdit ? "Registro actualizado" : "Registro creado");
+    await executeLiveList();
   });
 }
 
-renderLiveFieldPreview();
+if (livePreviewTbody) {
+  livePreviewTbody.addEventListener("click", async (e) => {
+    const table = getActiveLiveTable();
+    if (!table) return;
+
+    const editBtn = e.target.closest(".live-edit-row-btn");
+    if (editBtn) {
+      const row = getFilteredLiveRows()[Number(editBtn.dataset.idx)];
+      if (row) openLiveRecordForm(row);
+      return;
+    }
+
+    const delBtn = e.target.closest(".live-delete-row-btn");
+    if (delBtn) {
+      const recId = delBtn.dataset.id;
+      if (!recId) {
+        showToast("Este registro no tiene ID para eliminar.");
+        return;
+      }
+      if (!confirm(`¿Eliminar el registro #${recId}?`)) return;
+      const res = await fetch(`/api/internal/live/${table.id}/execute`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", record_id: recId }),
+      });
+      const result = await res.json();
+      updateInspector(result);
+      if (!result.ok) {
+        showToast(result.error || "Error al eliminar el registro");
+        return;
+      }
+      showToast("Registro eliminado");
+      await executeLiveList();
+    }
+  });
+}
 
 async function checkServerHealth() {
   const pill = document.getElementById("server-status");
